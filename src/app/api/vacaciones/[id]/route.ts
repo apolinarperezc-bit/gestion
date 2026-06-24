@@ -73,6 +73,10 @@ export async function PATCH(
     // Empleado puede subir comprobante y cambiar a "Pendiente Aprobación"
     if (body.comprobanteUrl !== undefined) data.comprobanteUrl = body.comprobanteUrl
     if (body.estado && (esAdmin || body.estado === 'Pendiente Aprobacion')) {
+      // Require comprobanteUrl when employee submits for approval
+      if (!esAdmin && body.estado === 'Pendiente Aprobacion' && !body.comprobanteUrl && !solicitud.comprobanteUrl) {
+        return NextResponse.json({ error: 'Debes subir el comprobante firmado antes de enviar para aprobación' }, { status: 400 })
+      }
       data.estado = body.estado
     }
     if (body.observaciones !== undefined) data.observaciones = body.observaciones

@@ -117,12 +117,20 @@ export default function PedidosEspecialesPage() {
     const totalPedidos = pedidos.reduce((sum, pedido) => sum + (pedido.total || 0), 0)
     const totalAnticipos = pedidos.reduce((sum, pedido) => sum + (pedido.anticipo || 0), 0)
     const totalVentas = pedidos.reduce((sum, pedido) => sum + (pedido.precioVenta * pedido.cantidad || 0), 0)
-    
+
+    // Restante = solo pedidos aún no cerrados (Entregado y Cancelado ya no tienen saldo pendiente)
+    const totalRestante = pedidos
+      .filter(p => p.estado !== 'Entregado' && p.estado !== 'Cancelado')
+      .reduce((sum, p) => {
+        const abonos = (p.abonos || []).reduce((s, a) => s + a.monto, 0)
+        return sum + Math.max(0, (p.total || 0) - (p.anticipo || 0) - abonos)
+      }, 0)
+
     setStats({
       totalPedidos,
       totalAnticipos,
       totalVentas,
-      totalRestante: totalVentas - totalAnticipos
+      totalRestante
     })
   }
 
@@ -1148,7 +1156,7 @@ export default function PedidosEspecialesPage() {
                           {(() => {
                             const totalAbonos = (pedido.abonos || []).reduce((s, a) => s + a.monto, 0)
                             const saldo = pedido.total - pedido.anticipo - totalAbonos
-                            return saldo > 0 && pedido.estado !== 'Cancelado' ? (
+                            return saldo > 0 && pedido.estado !== 'Cancelado' && pedido.estado !== 'Entregado' ? (
                               <div className="text-xs text-orange-600">Saldo: ${formatMoney(saldo)}</div>
                             ) : null
                           })()}
@@ -1596,7 +1604,8 @@ export default function PedidosEspecialesPage() {
               <div className="space-y-4">
                 {/* Resumen del pedido */}
                 {(() => {
-                  const restante = (selectedPedido.total ?? 0) - (selectedPedido.anticipo ?? 0)
+                  const totalAbonos = (selectedPedido.abonos || []).reduce((s, a) => s + a.monto, 0)
+                  const restante = (selectedPedido.total ?? 0) - (selectedPedido.anticipo ?? 0) - totalAbonos
                   return restante > 0 ? (
                     <div className="bg-yellow-50 border border-yellow-200 rounded-md p-3">
                       <p className="text-sm text-yellow-800 font-medium">Saldo pendiente: ${formatMoney(restante)}</p>

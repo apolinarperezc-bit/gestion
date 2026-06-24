@@ -774,6 +774,28 @@ export default function MovimientosPage() {
             >
               {showForm ? 'Cancelar' : '+ Nuevo Movimiento Diario'}
             </button>
+            {user?.rol?.nombre === 'Administrador' && (
+              <button
+                onClick={async () => {
+                  if (!confirm('¿Recalcular todos los gastos del mes seleccionado? Esto sincroniza los totales con los registros individuales.')) return
+                  const t = localStorage.getItem('token')
+                  const [year, month] = selectedMonth.split('-')
+                  const sucursalId = sucursalFiltro || undefined
+                  const res = await fetch('/api/admin/recalcular-mes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
+                    body: JSON.stringify({ year, month, sucursalId })
+                  })
+                  const data = await res.json()
+                  alert(data.mensaje || data.error || 'Listo')
+                  window.location.reload()
+                }}
+                className="btn-secondary h-fit mt-6 text-sm"
+                title="Sincroniza los totales de gastos con los registros individuales"
+              >
+                Recalcular mes
+              </button>
+            )}
           </div>
         </div>
 

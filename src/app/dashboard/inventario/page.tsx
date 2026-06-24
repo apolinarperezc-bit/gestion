@@ -117,13 +117,14 @@ export default function InventarioPage() {
   }
 
   const handleCreate = async () => {
-    if (!newForm.nombre || !newForm.sucursalId) { notify('Nombre y sucursal requeridos', 'error'); return }
+    const sucursalIdFinal = newForm.sucursalId || (user?.sucursalId ? String(user.sucursalId) : '')
+    if (!newForm.nombre || !sucursalIdFinal) { notify('Nombre y sucursal requeridos', 'error'); return }
     const t = token()
     const items = csvInput ? parseCSV(csvInput) : []
     const res = await fetch('/api/inventario', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
-      body: JSON.stringify({ ...newForm, items })
+      body: JSON.stringify({ ...newForm, sucursalId: sucursalIdFinal, items })
     })
     if (res.ok) {
       setShowNewForm(false)

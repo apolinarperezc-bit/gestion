@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import UploadThingComponent from '@/components/UploadThing'
 
 interface Solicitud {
   id: number
@@ -293,20 +294,33 @@ export default function VacacionesPage() {
                         <td className="px-4 py-3 text-sm text-gray-600 max-w-xs truncate">{s.observaciones || '-'}</td>
                         <td className="px-4 py-3">
                           <div className="flex gap-1 flex-wrap">
-                            {/* PDF de solicitud */}
-                            <button
-                              onClick={() => router.push(`/dashboard/vacaciones/${s.id}/imprimir`)}
-                              className="text-xs bg-purple-50 text-purple-700 hover:bg-purple-100 px-2 py-1 rounded"
-                            >
-                              Generar PDF
-                            </button>
+                            {/* PDF: solo mostrar en Borrador o Aprobado, con etiqueta clara */}
+                            {s.estado === 'Borrador' && (
+                              <button
+                                onClick={() => router.push(`/dashboard/vacaciones/${s.id}/imprimir`)}
+                                className="text-xs bg-gray-50 text-gray-600 hover:bg-gray-100 px-2 py-1 rounded"
+                                title="Borrador para revisión — aún no es el documento oficial"
+                              >
+                                Vista previa PDF
+                              </button>
+                            )}
+                            {s.estado === 'Aprobado' && (
+                              <button
+                                onClick={() => router.push(`/dashboard/vacaciones/${s.id}/imprimir`)}
+                                className="text-xs bg-green-600 text-white hover:bg-green-700 px-2 py-1 rounded font-medium"
+                                title="Documento oficial aprobado — este es el que se imprime y firma"
+                              >
+                                Imprimir y firmar ✓
+                              </button>
+                            )}
                             {/* Empleado: enviar comprobante */}
                             {!isAdmin && s.estado === 'Borrador' && (
                               <button
                                 onClick={() => setUploadComp({ id: s.id, url: '' })}
-                                className="text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 px-2 py-1 rounded"
+                                className="text-xs bg-blue-600 text-white hover:bg-blue-700 px-2 py-1 rounded font-medium"
+                                title="Imprimí, firmá y subí el formulario para enviarlo a aprobación"
                               >
-                                Enviar Firmado
+                                Enviar para aprobación →
                               </button>
                             )}
                             {s.comprobanteUrl && (
@@ -434,18 +448,49 @@ export default function VacacionesPage() {
       {uploadComp && (
         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
-            <h2 className="text-lg font-semibold mb-4">Cargar Documento Firmado</h2>
-            <p className="text-sm text-gray-600 mb-4">Pega la URL del documento firmado o cárgalo desde UploadThing:</p>
-            <input
-              type="text"
-              placeholder="URL del documento firmado"
-              value={uploadComp.url}
-              onChange={e => setUploadComp(p => p ? { ...p, url: e.target.value } : null)}
-              className="input-field mb-4"
-            />
-            <div className="flex justify-end gap-3">
+            <h2 className="text-lg font-semibold mb-4">Enviar solicitud para aprobación</h2>
+
+            {/* Pasos */}
+            <div className="space-y-3 mb-5">
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center font-bold">1</span>
+                <div>
+                  <p className="text-sm font-medium text-gray-800">Imprimí y firmá el formulario</p>
+                  <p className="text-xs text-gray-500 mt-0.5">Descargá el PDF, imprimilo y firmalo a mano.</p>
+                  <button
+                    onClick={() => window.open(`/dashboard/vacaciones/${uploadComp.id}/imprimir`, '_blank')}
+                    className="mt-1 text-xs text-blue-600 hover:underline"
+                  >
+                    Abrir PDF para imprimir →
+                  </button>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className={`flex-shrink-0 w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold ${uploadComp.url ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-500'}`}>2</span>
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-gray-800">Subí la foto o PDF firmado</p>
+                  <p className="text-xs text-gray-500 mt-0.5 mb-2">Sacale foto o escanealo y subilo acá.</p>
+                  <UploadThingComponent
+                    onUploadComplete={(url) => setUploadComp(p => p ? { ...p, url } : null)}
+                    onUploadError={(error: Error) => {
+                      console.error('Error al subir comprobante:', error)
+                      alert('Error al subir archivo: ' + error.message)
+                    }}
+                  />
+                  {uploadComp.url && (
+                    <p className="text-sm text-green-600 mt-2">✓ Archivo subido correctamente</p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 border-t pt-4">
               <button onClick={() => setUploadComp(null)} className="btn-secondary">Cancelar</button>
-              <button onClick={() => handleUploadComp(uploadComp.id)} className="btn-primary">
+              <button
+                onClick={() => handleUploadComp(uploadComp.id)}
+                disabled={!uploadComp.url}
+                className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              >
                 Enviar para Aprobación
               </button>
             </div>

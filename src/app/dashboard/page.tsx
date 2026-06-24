@@ -313,7 +313,7 @@ export default function DashboardPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {user.rol.nombre === 'Administrador' && user.sucursal === null ? (
           // Dashboard para Administradores (sin sucursal específica)
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Card de Usuarios */}
             <div className="card">
               <div className="flex items-center">
@@ -330,7 +330,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               <div className="mt-4">
-                <button 
+                <button
                   onClick={() => router.push('/dashboard/usuarios')}
                   className="btn-primary w-full"
                 >
@@ -355,11 +355,78 @@ export default function DashboardPage() {
                 </div>
               </div>
               <div className="mt-4">
-                <button 
+                <button
                   onClick={() => router.push('/dashboard/sucursales')}
                   className="btn-primary w-full"
                 >
                   Ver Sucursales
+                </button>
+              </div>
+            </div>
+
+            {/* Card de Bloques */}
+            <div className="card">
+              <div className="flex items-center">
+                <div className="flex-shrink-0">
+                  <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center">
+                    <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                  </div>
+                </div>
+                <div className="ml-4">
+                  <h3 className="text-lg font-medium text-gray-900">Bloques de Tiendas</h3>
+                  <p className="text-sm text-gray-500">Agrupar sucursales por bloque</p>
+                </div>
+              </div>
+              <div className="mt-4">
+                <button onClick={() => router.push('/dashboard/bloques')} className="btn-primary w-full">
+                  Ver Bloques
+                </button>
+              </div>
+            </div>
+
+            {/* Card de Roles y Permisos */}
+            <div className="card">
+              <div className="flex items-center">
+                <div className="flex-shrink-0">
+                  <div className="w-8 h-8 bg-rose-100 rounded-lg flex items-center justify-center">
+                    <svg className="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                    </svg>
+                  </div>
+                </div>
+                <div className="ml-4">
+                  <h3 className="text-lg font-medium text-gray-900">Roles y Permisos</h3>
+                  <p className="text-sm text-gray-500">Configurar accesos por rol</p>
+                </div>
+              </div>
+              <div className="mt-4">
+                <button onClick={() => router.push('/dashboard/permisos')} className="btn-primary w-full">
+                  Gestionar Permisos
+                </button>
+              </div>
+            </div>
+
+            {/* Card de Configuración */}
+            <div className="card">
+              <div className="flex items-center">
+                <div className="flex-shrink-0">
+                  <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
+                    <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </div>
+                </div>
+                <div className="ml-4">
+                  <h3 className="text-lg font-medium text-gray-900">Configuración</h3>
+                  <p className="text-sm text-gray-500">Administrar tipos de gastos y formas de pago</p>
+                </div>
+              </div>
+              <div className="mt-4">
+                <button onClick={() => router.push('/dashboard/configuracion')} className="btn-primary w-full">
+                  Ver Configuración
                 </button>
               </div>
             </div>
